@@ -1,11 +1,12 @@
 name: Validate catalogues
 
 on:
+  workflow_dispatch:
   pull_request:
-    paths: ["plugins/catalogue.json", "themes/catalogue.json"]
+    paths: ["plugins/catalogue.json", "themes/catalogue.json", ".github/workflows/validate.yml"]
   push:
     branches: [main]
-    paths: ["plugins/catalogue.json", "themes/catalogue.json"]
+    paths: ["plugins/catalogue.json", "themes/catalogue.json", ".github/workflows/validate.yml"]
 
 permissions:
   contents: read
@@ -32,18 +33,18 @@ jobs:
               e=$(jq -c ".entries[$i]" "$file")
               id=$(jq -r '.id' <<<"$e")
               ok=$(jq -e '
-                (.id | test("^[a-z0-9-]+(\.[a-z0-9-]+)*$")) and (.id | length >= 3 and length <= 64)
+                (.id | test("^[a-z0-9-]+(\\.[a-z0-9-]+)*$")) and (.id | length >= 3 and length <= 64)
                 and (.name | type == "string" and length > 0 and length <= 48)
                 and (.author | type == "string" and length > 0)
                 and (.repository | test("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"))
                 and (.status | IN("verified", "community", "unverified"))
-                and (.min_embersync | test("^[0-9]+\.[0-9]+\.[0-9]+"))
-                and (.release.version | test("^[0-9]+\.[0-9]+\.[0-9]+"))
+                and (.min_embersync | test("^[0-9]+\\.[0-9]+\\.[0-9]+"))
+                and (.release.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+"))
                 and (.release.sha256 | test("^[0-9a-fA-F]{64}$"))
                 and (.release.asset | test("^[^/\\]+$"))
                 and (.release.tag | test("^[^/\\?#]+$"))
                 and (.release.size | type == "number" and . > 0 and . <= 20971520)
-                and ((.screenshots // []) | all(test("^https://(raw\.githubusercontent\.com|github\.com|objects\.githubusercontent\.com)/")))
+                and ((.screenshots // []) | all(test("^https://(raw\\.githubusercontent\\.com|github\\.com|objects\\.githubusercontent\\.com)/")))
               ' <<<"$e" >/dev/null && echo yes || echo no)
               if [ "$ok" != yes ]; then echo "::error file=$file::entry '$id' has missing or invalid fields"; fail=1; continue; fi
               repo=$(jq -r '.repository' <<<"$e"); tag=$(jq -r '.release.tag' <<<"$e"); asset=$(jq -r '.release.asset' <<<"$e")
