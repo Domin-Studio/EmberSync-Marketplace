@@ -1,0 +1,31 @@
+name: Report a listing
+description: A plugin or theme in the catalogue is broken, misleading or harmful.
+labels: [report]
+body:
+  - type: input
+    id: listing
+    attributes:
+      label: Plugin or theme ID and version
+      placeholder: io.github.someone.effect 1.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What's wrong?
+      options:
+        - It doesn't work / crashes
+        - It asks for permissions it doesn't need
+        - Misleading name or description
+        - Copied or stolen work
+        - Possibly harmful
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What happened, and your EmberSync version.
+    validations:
+      required: true

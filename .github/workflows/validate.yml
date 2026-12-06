@@ -1,0 +1,63 @@
+name: Validate catalogues
+
+on:
+  pull_request:
+    paths: ["plugins/catalogue.json", "themes/catalogue.json"]
+  push:
+    branches: [main]
+    paths: ["plugins/catalogue.json", "themes/catalogue.json"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check structure, checksums and sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          check() {
+            local file="$1" kind="$2"
+            echo "== $file"
+            jq -e --arg kind "$kind" '.schema == 1 and .kind == $kind and (.entries | type == "array")' "$file" >/dev/null \
+              || { echo "::error file=$file::schema must be 1, kind must be '$kind', entries must be an array"; return 1; }
+            dups=$(jq -r '[.entries[].id] | group_by(.) | map(select(length > 1) | .[0]) | .[]' "$file")
+            [ -z "$dups" ] || { echo "::error file=$file::duplicate ids: $dups"; return 1; }
+            local n; n=$(jq '.entries | length' "$file")
+            for i in $(seq 0 $((n - 1))); do
+              e=$(jq -c ".entries[$i]" "$file")
+              id=$(jq -r '.id' <<<"$e")
+              ok=$(jq -e '
+                (.id | test("^[a-z0-9-]+(\.[a-z0-9-]+)*$")) and (.id | length >= 3 and length <= 64)
+                and (.name | type == "string" and length > 0 and length <= 48)
+                and (.author | type == "string" and length > 0)
+                and (.repository | test("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"))
+                and (.status | IN("verified", "community", "unverified"))
+                and (.min_embersync | test("^[0-9]+\.[0-9]+\.[0-9]+"))
+                and (.release.version | test("^[0-9]+\.[0-9]+\.[0-9]+"))
+                and (.release.sha256 | test("^[0-9a-fA-F]{64}$"))
+                and (.release.asset | test("^[^/\\]+$"))
+                and (.release.tag | test("^[^/\\?#]+$"))
+                and (.release.size | type == "number" and . > 0 and . <= 20971520)
+                and ((.screenshots // []) | all(test("^https://(raw\.githubusercontent\.com|github\.com|objects\.githubusercontent\.com)/")))
+              ' <<<"$e" >/dev/null && echo yes || echo no)
+              if [ "$ok" != yes ]; then echo "::error file=$file::entry '$id' has missing or invalid fields"; fail=1; continue; fi
+              repo=$(jq -r '.repository' <<<"$e"); tag=$(jq -r '.release.tag' <<<"$e"); asset=$(jq -r '.release.asset' <<<"$e")
+              want=$(jq -r '.release.sha256 | ascii_downcase' <<<"$e"); size=$(jq -r '.release.size' <<<"$e")
+              url="https://github.com/$repo/releases/download/$tag/$asset"
+              tmp=$(mktemp)
+              if ! curl -fsSL --max-filesize 20971520 -o "$tmp" "$url"; then echo "::error file=$file::$id: cannot download $url"; fail=1; continue; fi
+              got=$(sha256sum "$tmp" | cut -d' ' -f1); got_size=$(stat -c%s "$tmp")
+              [ "$got" = "$want" ] || { echo "::error file=$file::$id: sha256 mismatch (listing $want, release $got)"; fail=1; }
+              [ "$got_size" = "$size" ] || { echo "::error file=$file::$id: size mismatch (listing $size, release $got_size)"; fail=1; }
+              unzip -l "$tmp" >/dev/null 2>&1 || { echo "::error file=$file::$id: asset is not a valid package archive"; fail=1; }
+              echo "ok: $id $(jq -r '.release.version' <<<"$e")"
+            done
+          }
+          check plugins/catalogue.json plugins || fail=1
+          check themes/catalogue.json themes || fail=1
+          exit $fail
