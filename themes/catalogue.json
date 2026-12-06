@@ -2,5 +2,174 @@
   "schema": 1,
   "kind": "themes",
   "generated": "2026-12-06",
-  "entries": []
+  "entries": [
+    {
+      "id": "studio.domin.arctic",
+      "name": "Arctic",
+      "author": "Domin Studio",
+      "description": "A crisp, cool light theme in ice white and glacier blue.",
+      "category": "Light",
+      "repository": "Domin-Studio/EmberSync",
+      "status": "verified",
+      "featured": false,
+      "tags": ["official", "light"],
+      "min_embersync": "0.1.0",
+      "release": {
+        "version": "1.0.0",
+        "tag": "themes-v1.0.0",
+        "asset": "studio.domin.arctic-1.0.0.embertheme",
+        "sha256": "92f1db3ff9ddf0e7d798704a186af7dec9cb6dbf53399975a00300ac658eb8b7",
+        "size": 643,
+        "published": "2026-12-06",
+        "changelog": "First release."
+      }
+    },
+    {
+      "id": "studio.domin.deep-ocean",
+      "name": "Deep Ocean",
+      "author": "Domin Studio",
+      "description": "Calm navy depths with bright cyan and turquoise highlights.",
+      "category": "Dark",
+      "repository": "Domin-Studio/EmberSync",
+      "status": "verified",
+      "featured": false,
+      "tags": ["official", "dark"],
+      "min_embersync": "0.1.0",
+      "release": {
+        "version": "1.0.0",
+        "tag": "themes-v1.0.0",
+        "asset": "studio.domin.deep-ocean-1.0.0.embertheme",
+        "sha256": "63bfc56a1a790c2f66e14dae86a96c9c4fd5994c79f28eee0754270fad89c746",
+        "size": 667,
+        "published": "2026-12-06",
+        "changelog": "First release."
+      }
+    },
+    {
+      "id": "studio.domin.forest-night",
+      "name": "Forest Night",
+      "author": "Domin Studio",
+      "description": "Dark pine greens with fresh leaf and moss accents.",
+      "category": "Dark",
+      "repository": "Domin-Studio/EmberSync",
+      "status": "verified",
+      "featured": false,
+      "tags": ["official", "dark"],
+      "min_embersync": "0.1.0",
+      "release": {
+        "version": "1.0.0",
+        "tag": "themes-v1.0.0",
+        "asset": "studio.domin.forest-night-1.0.0.embertheme",
+        "sha256": "4ed4b721d41c24a77e937fcf41c8fa4a725e2b7da5301335013facc943928083",
+        "size": 654,
+        "published": "2026-12-06",
+        "changelog": "First release."
+      }
+    },
+    {
+      "id": "studio.domin.graphite",
+      "name": "Graphite",
+      "author": "Domin Studio",
+      "description": "Neutral greys and a single blue accent. Quiet and professional, no gradients.",
+      "category": "Dark",
+      "repository": "Domin-Studio/EmberSync",
+      "status": "verified",
+      "featured": false,
+      "tags": ["official", "dark"],
+      "min_embersync": "0.1.0",
+      "release": {
+        "version": "1.0.0",
+        "tag": "themes-v1.0.0",
+        "asset": "studio.domin.graphite-1.0.0.embertheme",
+        "sha256": "a9f542477698fe563a9f6e54ad6b09c25d5a6237f8d1c68e2e651473075abf6b",
+        "size": 650,
+        "published": "2026-12-06",
+        "changelog": "First release."
+      }
+    },
+    {
+      "id": "studio.domin.royal-velvet",
+      "name": "Royal Velvet",
+      "author": "Domin Studio",
+      "description": "Deep plum and violet trimmed with gold.",
+      "category": "Dark",
+      "repository": "Domin-Studio/EmberSync",
+      "status": "verified",
+      "featured": false,
+      "tags": ["official", "dark"],
+      "min_embersync": "0.1.0",
+      "release": {
+        "version": "1.0.0",
+        "tag": "themes-v1.0.0",
+        "asset": "studio.domin.royal-velvet-1.0.0.embertheme",
+        "sha256": "30879f4e241f40ccba7c45598fb8197a86724477c04a8a49ecbec7ced6316218",
+        "size": 656,
+        "published": "2026-12-06",
+        "changelog": "First release."
+      }
+    },
+    {
+      "id": "studio.domin.sakura",
+      "name": "Sakura",
+      "author": "Domin Studio",
+      "description": "A soft, bright theme in cherry-blossom pink and lilac.",
+      "category": "Light",
+      "repository": "Domin-Studio/EmberSync",
+      "status": "verified",
+      "featured": true,
+      "tags": ["official", "light"],
+      "min_embersync": "0.1.0",
+      "release": {
+        "version": "1.0.0",
+        "tag": "themes-v1.0.0",
+        "asset": "studio.domin.sakura-1.0.0.embertheme",
+        "sha256": "547973e43f576f8311ad1089ce73875d4dccab7402e5d73196297570174ee499",
+        "size": 635,
+        "published": "2026-12-06",
+        "changelog": "First release."
+      }
+    },
+    {
+      "id": "studio.domin.sunset-ember",
+      "name": "Sunset Ember",
+      "author": "Domin Studio",
+      "description": "Warm charcoal with glowing orange, coral and gold — like the last light of the day.",
+      "category": "Dark",
+      "repository": "Domin-Studio/EmberSync",
+      "status": "verified",
+      "featured": true,
+      "tags": ["official", "dark"],
+      "min_embersync": "0.1.0",
+      "release": {
+        "version": "1.0.0",
+        "tag": "themes-v1.0.0",
+        "asset": "studio.domin.sunset-ember-1.0.0.embertheme",
+        "sha256": "03cdd4be4990514ae78dea2d14353bb9680eadb2c0a6992a83bb8395ffae8206",
+        "size": 682,
+        "published": "2026-12-06",
+        "changelog": "First release."
+      }
+    },
+    {
+      "id": "studio.domin.terminal",
+      "name": "Terminal",
+      "author": "Domin Studio",
+      "description": "Phosphor green on black, square corners and monospaced numbers — a retro console.",
+      "category": "Dark",
+      "repository": "Domin-Studio/EmberSync",
+      "status": "verified",
+      "featured": false,
+      "tags": ["official", "dark"],
+      "min_embersync": "0.1.0",
+      "release": {
+        "version": "1.0.0",
+        "tag": "themes-v1.0.0",
+        "asset": "studio.domin.terminal-1.0.0.embertheme",
+        "sha256": "f3716ca1a4d79a8ce2124bba9bd901896181d486a4cd41b9583de4b383b2b712",
+        "size": 652,
+        "published": "2026-12-06",
+        "changelog": "First release."
+      }
+    }
+  ]
 }
