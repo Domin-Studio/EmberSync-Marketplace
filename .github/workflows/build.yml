@@ -1,0 +1,53 @@
+name: Build plugins and themes
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["plugins/**", "themes/**", ".github/workflows/build.yml"]
+  push:
+    branches: [main]
+    paths: ["plugins/**", "themes/**", ".github/workflows/build.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: plugins
+      - name: Install ember-dev (from the EmberSync repository)
+        run: cargo install --git https://github.com/Domin-Studio/EmberSync --branch main embersync-devtool --locked
+      - name: Unit tests (native)
+        working-directory: plugins
+        run: cargo test --workspace --target x86_64-pc-windows-msvc
+      - name: Build (WebAssembly)
+        working-directory: plugins
+        run: cargo build --release
+      - name: Package and validate every plugin and theme
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          foreach ($dir in Get-ChildItem plugins\official, plugins\examples -Directory) {
+            ember-dev pack $dir.FullName -o "out\$($dir.Name).emberplugin"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            ember-dev validate "out\$($dir.Name).emberplugin"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+          foreach ($dir in Get-ChildItem themes\official -Directory) {
+            ember-dev pack $dir.FullName -o "out\$($dir.Name).embertheme"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            ember-dev validate "out\$($dir.Name).embertheme"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: out/

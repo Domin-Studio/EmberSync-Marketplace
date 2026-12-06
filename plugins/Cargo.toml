@@ -1,0 +1,19 @@
+# Official and example EmberSync plugins. Built for wasm32-unknown-unknown (.cargo/config.toml).
+# The SDK comes from the EmberSync repository on GitHub.
+[workspace]
+resolver = "3"
+members = ["official/*", "examples/*"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+embersync-plugin-sdk = { git = "https://github.com/Domin-Studio/EmberSync", branch = "main" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

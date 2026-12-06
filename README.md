@@ -11,16 +11,24 @@ server and no account: everything is hosted on GitHub.
 EmberSync-Marketplace/
 ├── plugins/
 │   ├── catalogue.json      ← the plugin listings EmberSync shows
+│   ├── official/           ← source of the 14 official Domin Studio plugins
+│   ├── examples/           ← small example plugins (Aurora, CPU Heat, Audio Bars)
 │   └── README.md           ← how to build, publish and submit a plugin
 └── themes/
     ├── catalogue.json      ← the theme listings EmberSync shows
+    ├── official/           ← source of the 8 official Domin Studio themes
     ├── starter/            ← a ready-to-edit ember-theme.json
     └── README.md           ← how to make, publish and submit a theme
 ```
 
-Your plugin or theme lives in **your own** GitHub repository. This repository only holds a short
-listing that points to a GitHub Release of it, plus the SHA-256 of the file. EmberSync downloads
-the file from your release and refuses to install it if the checksum doesn't match.
+**All plugins and marketplace themes live here, not in the app.** EmberSync itself only contains
+the code that downloads, verifies and runs them (plus a few built-in themes so the window always
+has a look). Official packages are published as Releases of this repository; every push builds,
+tests, packs and validates them (`.github/workflows/build.yml`).
+
+Community plugins and themes live in **their author's own** GitHub repository. This repository
+holds a short listing that points to a GitHub Release, plus the SHA-256 of the file. EmberSync
+downloads the file from that release and refuses to install it if the checksum doesn't match.
 
 ---
 
