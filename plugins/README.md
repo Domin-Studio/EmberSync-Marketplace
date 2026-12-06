@@ -160,57 +160,37 @@ anything you wrote with `host::log`, plus crash or CPU-budget messages.
 Keep renders fast: aim for under 1 ms per frame for 300 LEDs. The built-in benchmark is
 `cargo run --release -p embersync-plugin --example bench_plugins -- your.emberplugin`.
 
-## 8. Package and release
+## 8. Submit it
 
-```powershell
-ember-dev pack            # → io.github.yourname.aurora-1.0.0.emberplugin  (+ sha256)
-ember-dev validate io.github.yourname.aurora-1.0.0.emberplugin
-```
+1. Fork this repository and copy your project into **`plugins/<your-plugin>/`** (folder name: lowercase
+   letters, digits and dashes). It needs `Cargo.toml`, `ember-plugin.json`, `src/lib.rs` and
+   ideally a `CHANGELOG.md`. In `Cargo.toml`, use the workspace SDK:
+   ```toml
+   [package]
+   name = "ember-your-plugin"
+   version = "1.0.0"
+   edition.workspace = true
+   license.workspace = true
+   publish = false
 
-Create a GitHub Release in **your** repository (tag `v1.0.0`) and attach the `.emberplugin` file.
+   [lib]
+   crate-type = ["cdylib", "rlib"]
 
-## 9. Submit to the Marketplace
+   [dependencies]
+   embersync-plugin-sdk.workspace = true
+   ```
+2. Open a pull request. CI checks the folder, runs your tests, builds it to WebAssembly, packs and
+   validates it. You don't upload any files or write any listing.
+3. A maintainer reviews the code and merges. CI then publishes the package automatically and
+   **it appears in EmberSync's Marketplace** within a few minutes.
 
-Add an entry to [`catalogue.json`](catalogue.json) in a pull request:
+Rules (checked automatically):
+- Only `embersync-plugin-sdk` as a dependency, and no `build.rs` (CI builds your code).
+- Only `.rs`, `.toml`, `.json` and `.md` files.
+- Your `id` must be unique.
 
-```json
-{
-  "id": "io.github.yourname.aurora",
-  "name": "Aurora",
-  "author": "Your Name",
-  "description": "Slow curtains of colour drifting across your layout.",
-  "category": "Ambient",
-  "repository": "yourname/aurora",
-  "status": "community",
-  "featured": false,
-  "tags": ["calm", "ambient"],
-  "screenshots": ["https://raw.githubusercontent.com/yourname/aurora/main/preview.png"],
-  "permissions": ["effects.register"],
-  "dependencies": [],
-  "min_embersync": "0.1.0",
-  "release": {
-    "version": "1.0.0",
-    "tag": "v1.0.0",
-    "asset": "io.github.yourname.aurora-1.0.0.emberplugin",
-    "sha256": "<64 hex characters from ember-dev pack>",
-    "size": 13955,
-    "published": "2026-12-06",
-    "changelog": "First release."
-  }
-}
-```
+## 9. Updating
 
-- `repository` is `owner/repo` on GitHub.
-- `id`, `version` and `permissions` must match your manifest exactly — EmberSync refuses a
-  download whose manifest differs from its listing.
-- Screenshots must be hosted on GitHub (`raw.githubusercontent.com` or GitHub release assets);
-  other hosts are blocked by EmberSync.
-- `size` is the file size in bytes; the download is cut off above it.
-
-The pull-request check validates the JSON, downloads your asset and compares its SHA-256 and size.
-
-## 10. Updating
-
-Publish a new release with a higher `version`, then open a pull request that updates `release` in
-your entry. EmberSync users see it under *Marketplace → Updates*. Their settings and stored data are
-kept, and any **new** permission must be approved by the user again.
+Change your folder, raise `version` in `ember-plugin.json` and add a `CHANGELOG.md` entry, then
+open a pull request. After the merge, users see the update under *Marketplace → Updates*. Their
+settings and stored data are kept, and any **new** permission must be approved by the user again.

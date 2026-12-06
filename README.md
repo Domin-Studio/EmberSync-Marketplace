@@ -1,34 +1,30 @@
 # EmberSync Marketplace
 
-The official catalogue of community **plugins** and **themes** for
+Every **plugin** and **theme** for
 [EmberSync](https://github.com/Domin-Studio/EmberSync), the free, lightweight RGB and peripheral
 control app.
 
-EmberSync's Marketplace page reads the two catalogue files in this repository. There is no
-server and no account: everything is hosted on GitHub.
+Each plugin and theme is a folder in this repository. **Open a pull request with your folder; once
+it's merged, it appears in EmberSync's Marketplace.** No server, no account, no listing files to
+edit: everything is on GitHub.
 
 ```
 EmberSync-Marketplace/
 ├── plugins/
-│   ├── catalogue.json      ← the plugin listings EmberSync shows
-│   ├── official/           ← source of the 14 official Domin Studio plugins
-│   ├── examples/           ← small example plugins (Aurora, CPU Heat, Audio Bars)
-│   └── README.md           ← how to build, publish and submit a plugin
+│   ├── aurora/            ← one folder per plugin (Rust source + ember-plugin.json)
+│   ├── plasma/
+│   ├── …
+│   └── README.md          ← how to make and submit a plugin
 └── themes/
-    ├── catalogue.json      ← the theme listings EmberSync shows
-    ├── official/           ← source of the 8 official Domin Studio themes
-    ├── starter/            ← a ready-to-edit ember-theme.json
-    └── README.md           ← how to make, publish and submit a theme
+    ├── sakura/            ← one folder per theme (ember-theme.json + optional font/images)
+    ├── …
+    └── README.md          ← how to make and submit a theme
 ```
 
-**All plugins and marketplace themes live here, not in the app.** EmberSync itself only contains
-the code that downloads, verifies and runs them (plus a few built-in themes so the window always
-has a look). Official packages are published as Releases of this repository; every push builds,
-tests, packs and validates them (`.github/workflows/build.yml`).
-
-Community plugins and themes live in **their author's own** GitHub repository. This repository
-holds a short listing that points to a GitHub Release, plus the SHA-256 of the file. EmberSync
-downloads the file from that release and refuses to install it if the checksum doesn't match.
+How it works: every pull request is checked, tested, built and validated by CI. When it's merged,
+CI builds every package and publishes it, with an index generated from the folders, to the
+[`packages` release](../../releases/tag/packages). EmberSync reads that release and verifies each
+download's SHA-256 before installing.
 
 ---
 
@@ -83,7 +79,7 @@ Full guide: [plugins/README.md](plugins/README.md).
 Themes are a single JSON file (`ember-theme.json`) — colours, text size, corner roundness and
 a few style switches. Themes can't contain code.
 
-1. Copy [themes/starter/ember-theme.json](themes/starter/ember-theme.json).
+1. Copy any theme folder, e.g. [themes/graphite](themes/graphite), and rename it.
 2. Change `id`, `name`, `author` and the colours.
 3. In EmberSync open *Marketplace → Import theme…* and pick the file. EmberSync previews it and
    reverts after 15 seconds unless you press *Keep theme*.
@@ -98,32 +94,25 @@ Full guide: [themes/README.md](themes/README.md).
 
 ---
 
-## Publish and submit
+## Submit
 
-1. **Publish** your `.emberplugin` or `.embertheme` file as an asset of a GitHub Release in your
-   own public repository (for example tag `v1.0.0`).
-2. **Get the checksum** — `ember-dev pack` prints it, or run
-   `Get-FileHash file.emberplugin -Algorithm SHA256` (Windows) / `sha256sum file.emberplugin`.
-3. **Open a pull request** here that adds one entry to `plugins/catalogue.json` or
-   `themes/catalogue.json` (see the entry format in each folder's README). New community entries
-   use `"status": "community"`.
-4. A maintainer checks the entry and downloads your release. The automated check verifies the
-   JSON, the checksum and the file size.
+1. Fork this repository and add your folder under `plugins/` or `themes/` (see each folder's README).
+2. Open a pull request. CI checks and builds it; fix anything it reports.
+3. A maintainer reviews and merges. Your plugin or theme is live in the app a few minutes later.
 
-To update, publish a new release and open a pull request that changes `release` in your entry.
+To update, change your folder, raise `version` and open another pull request.
 
 ### Listing statuses
 
 | Status | Meaning |
 |---|---|
 | `verified` | Made and maintained by Domin Studio. |
-| `community` | Third-party. The listed release was reviewed when it was added. **This is not a security audit.** |
-| `unverified` | Listed but not reviewed. EmberSync shows a warning. |
+| `community` | Third-party, reviewed by a maintainer before merging. **This is not a security audit.** |
 
 ### What gets a submission rejected
 
 - The package doesn't validate (`ember-dev validate file.emberplugin` must print `OK`).
-- The checksum or size in the entry doesn't match the release asset.
+- Dependencies other than the EmberSync SDK, or a build script.
 - Permissions the plugin doesn't need (for example `screen.read` in an effect that never uses it).
 - Misleading names, impersonating another project, or copied work without permission.
 - Anything that tries to get around the sandbox or EmberSync's safety checks.
@@ -135,5 +124,5 @@ or [open an issue](https://github.com/Domin-Studio/EmberSync-Marketplace/issues/
 
 ## Licence
 
-The catalogue files in this repository are MIT-licensed. Each listed plugin or theme keeps its own
-licence, which is stated in its own repository.
+The repository tooling is MIT-licensed. Each plugin or theme keeps the licence stated in its own
+manifest (official Domin Studio items: MIT OR Apache-2.0).

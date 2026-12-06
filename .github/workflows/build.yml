@@ -1,21 +1,30 @@
-name: Build plugins and themes
+name: Build and publish
+
+# PRs: check, test, build, pack and validate every plugin and theme.
+# Merge to main: the same, then publish every package plus the generated index to the rolling
+# "packages" release, which is what EmberSync's Marketplace reads. Merged = live in the app.
 
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["plugins/**", "themes/**", ".github/workflows/build.yml"]
   push:
     branches: [main]
-    paths: ["plugins/**", "themes/**", ".github/workflows/build.yml"]
 
 permissions:
   contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Structure and safety checks
+        shell: pwsh
+        run: ./.github/scripts/check.ps1
       - name: Toolchain
         run: |
           rustup toolchain install stable --profile minimal
@@ -31,23 +40,51 @@ jobs:
       - name: Build (WebAssembly)
         working-directory: plugins
         run: cargo build --release
-      - name: Package and validate every plugin and theme
+      - name: Package and validate
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
-          foreach ($dir in Get-ChildItem plugins\official, plugins\examples -Directory) {
-            ember-dev pack $dir.FullName -o "out\$($dir.Name).emberplugin"
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-            ember-dev validate "out\$($dir.Name).emberplugin"
-            if ($LASTEXITCODE -ne 0) { exit 1 }
+          foreach ($dir in Get-ChildItem plugins -Directory | Where-Object { $_.Name -notin 'target', '.cargo' }) {
+            $m = Get-Content "$($dir.FullName)/ember-plugin.json" -Raw | ConvertFrom-Json
+            $file = "out/$($m.id)-$($m.version).emberplugin"
+            ember-dev pack $dir.FullName -o $file; if ($LASTEXITCODE) { exit 1 }
+            ember-dev validate $file; if ($LASTEXITCODE) { exit 1 }
           }
-          foreach ($dir in Get-ChildItem themes\official -Directory) {
-            ember-dev pack $dir.FullName -o "out\$($dir.Name).embertheme"
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-            ember-dev validate "out\$($dir.Name).embertheme"
-            if ($LASTEXITCODE -ne 0) { exit 1 }
+          foreach ($dir in Get-ChildItem themes -Directory) {
+            $m = Get-Content "$($dir.FullName)/ember-theme.json" -Raw | ConvertFrom-Json
+            $file = "out/$($m.id)-$($m.version).embertheme"
+            ember-dev pack $dir.FullName -o $file; if ($LASTEXITCODE) { exit 1 }
+            ember-dev validate $file; if ($LASTEXITCODE) { exit 1 }
           }
+      - name: Generate the index
+        shell: pwsh
+        run: ./.github/scripts/index.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: packages
           path: out/
+
+  # Runs no plugin code: it only uploads what the build job produced.
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: out
+      - name: Publish to the "packages" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release view packages >/dev/null 2>&1 || gh release create packages \
+            --title "Packages (published automatically)" --latest=false \
+            --notes "Every plugin and theme merged into main, built and validated by CI. EmberSync's Marketplace reads plugins.json and themes.json from here. Don't edit by hand."
+          # Packages first, index last, so the index never points at a missing file.
+          gh release upload packages out/*.emberplugin out/*.embertheme --clobber
+          gh release upload packages out/plugins.json out/themes.json --clobber

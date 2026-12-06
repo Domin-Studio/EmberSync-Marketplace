@@ -12,7 +12,7 @@ colour combination would be hard to read.
 
 ## 2. Writing `ember-theme.json` by hand
 
-Start from [starter/ember-theme.json](starter/ember-theme.json):
+Start from this (or copy any theme folder here):
 
 ```json
 {
@@ -88,35 +88,11 @@ total. Every file is listed with its SHA-256 in the theme's `files` field (expor
 *Keep this theme?* for 15 seconds — if you don't confirm, it reverts. If a theme ever makes the
 window unusable, start EmberSync with `--reset-theme`.
 
-## 5. Publish and submit
+## 5. Submit it
 
-1. Create a GitHub Release in your own repository and attach the `.embertheme` file.
-2. Open a pull request here adding an entry to [`catalogue.json`](catalogue.json):
+1. Fork this repository and put your theme in **`themes/<your-theme>/ember-theme.json`** (folder
+   name: lowercase letters, digits and dashes), plus any font or image it references.
+2. Open a pull request. CI checks it (contrast rules included) and packs it.
+3. After a maintainer merges it, **it appears in EmberSync's Marketplace** automatically.
 
-```json
-{
-  "id": "io.github.yourname.my-theme",
-  "name": "My Theme",
-  "author": "Your Name",
-  "description": "Describe your theme in one sentence.",
-  "category": "Dark",
-  "repository": "yourname/my-theme",
-  "status": "community",
-  "featured": false,
-  "tags": ["dark", "purple"],
-  "screenshots": ["https://raw.githubusercontent.com/yourname/my-theme/main/preview.png"],
-  "min_embersync": "0.1.0",
-  "release": {
-    "version": "1.0.0",
-    "tag": "v1.0.0",
-    "asset": "my-theme.embertheme",
-    "sha256": "<64 hex characters>",
-    "size": 4096,
-    "published": "2026-12-06",
-    "changelog": "First release."
-  }
-}
-```
-
-Categories in use: `Dark`, `Light`, `Colourful`, `Minimal`, `High contrast`.
-To update, publish a new release and change `release` in your entry.
+To update, change your folder, raise `version` and open a pull request.

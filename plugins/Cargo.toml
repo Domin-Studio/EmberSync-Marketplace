@@ -1,8 +1,9 @@
-# Official and example EmberSync plugins. Built for wasm32-unknown-unknown (.cargo/config.toml).
+# Every EmberSync plugin in this repository: one folder per plugin. Built for wasm32 (.cargo/config.toml).
 # The SDK comes from the EmberSync repository on GitHub.
 [workspace]
 resolver = "3"
-members = ["official/*", "examples/*"]
+members = ["*"]
+exclude = ["target", ".cargo"]
 
 [workspace.package]
 edition = "2024"

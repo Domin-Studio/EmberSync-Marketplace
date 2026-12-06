@@ -1,5 +1,5 @@
 name: Report a listing
-description: A plugin or theme in the catalogue is broken, misleading or harmful.
+description: A plugin or theme in the marketplace is broken, misleading or harmful.
 labels: [report]
 body:
   - type: input
